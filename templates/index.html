@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard – phishing risk analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <h1>PhishGuard</h1>
+    <p class="tag">Check a suspicious link or email before you click anything.</p>
+  </div>
+  <div class="safety">
+    <div class="wrap">Links are analysed as text only. PhishGuard never opens, visits or downloads them. Results are a risk estimate, not a guarantee.</div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <section class="panel input-panel" aria-labelledby="in-h">
+    <h2 id="in-h">What do you want to check?</h2>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-url" aria-selected="true" aria-controls="pane-url">Link</button>
+      <button role="tab" id="tab-email" aria-selected="false" aria-controls="pane-email">Email</button>
+    </div>
+
+    <div id="pane-url" role="tabpanel" aria-labelledby="tab-url">
+      <label for="url-input">Paste the link (don't click it)</label>
+      <input id="url-input" type="text" autocomplete="off" spellcheck="false" placeholder="http://paypal-secure-login.xyz/verify">
+      <div class="row">
+        <button class="primary" id="btn-url">Analyse link</button>
+        <button class="ghost" id="sample-url" type="button">Use a sample</button>
+      </div>
+    </div>
+
+    <div id="pane-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+      <label for="email-input">Paste the email, or upload the .eml file</label>
+      <textarea id="email-input" rows="9" spellcheck="false" placeholder="Paste the email text here. For the best result include the headers (From, Reply-To, Authentication-Results)."></textarea>
+      <div class="row">
+        <button class="primary" id="btn-email">Analyse email</button>
+        <label class="ghost filebtn" for="eml-file">Upload .eml<input id="eml-file" type="file" accept=".eml,.txt,message/rfc822" hidden></label>
+        <button class="ghost" id="sample-email" type="button">Use a sample</button>
+      </div>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section class="panel result-panel" aria-live="polite" aria-labelledby="res-h">
+    <h2 id="res-h">Result</h2>
+    <div id="empty" class="empty">
+      <p>Nothing analysed yet. Paste a link or an email on the left and the risk score, the reasons behind it and what to do next will appear here.</p>
+    </div>
+    <div id="result" hidden>
+      <div class="score-row">
+        <svg id="gauge" viewBox="0 0 200 118" role="img" aria-label="Risk gauge"></svg>
+        <div class="score-text">
+          <div class="level" id="level"></div>
+          <div class="sub" id="score-sub"></div>
+          <div class="subject mono" id="subject"></div>
+        </div>
+      </div>
+      <h3>Why</h3>
+      <ul id="findings" class="findings"></ul>
+      <div id="links-block" hidden>
+        <h3>Links inside this email</h3>
+        <ul id="links" class="links"></ul>
+      </div>
+      <h3>What to do</h3>
+      <ul id="recs" class="recs"></ul>
+      <div class="row"><a class="primary as-btn" id="pdf-link" href="#">Download PDF report</a></div>
+    </div>
+  </section>
+
+  <section class="panel history-panel" aria-labelledby="hist-h">
+    <div class="hist-head">
+      <h2 id="hist-h">Previous analyses</h2>
+      <button class="ghost small" id="clear-history">Clear history</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Time</th><th>Type</th><th>Item</th><th>Score</th><th>Risk</th><th><span class="sr">Open</span></th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+    <p id="hist-empty" class="empty-small">No analyses saved yet.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>
+    <strong>How it works.</strong> A Random Forest trained on URL structure, combined with transparent rules for wording, headers and links.
+    {% if metrics %}On its held-out test set the URL model scored precision {{ '%.2f' % metrics.precision }}, recall {{ '%.2f' % metrics.recall }}, F1 {{ '%.2f' % metrics.f1 }}
+    (dataset: <span class="mono">{{ metrics.data_file }}</span>). Replace the sample data with a real dataset before trusting these numbers.{% endif %}
+  </p>
+  <p>Brand-new phishing sites, compromised legitimate sites and well-written targeted attacks can score low. Always confirm through an official channel.</p>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
